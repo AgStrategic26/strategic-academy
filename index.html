@@ -97,7 +97,9 @@ input,textarea{font:inherit;font-size:18px;width:100%;min-height:54px;padding:12
 @media(max-width:980px){.ag{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="pg" data-v="agenda" hidden><h1>Agenda no Rio</h1><p class="sub">Os dias em laranja têm horário aberto. Cada cliente pode agendar um horário.</p><p class="ex" id="ex" style="display:inline-block;margin-top:16px">Datas de exemplo, até a agenda oficial entrar.</p>
-<div class="ag"><div class="bx"><div class="mes"><h2 id="mes"></h2><button id="ant" aria-label="Mês anterior">Voltar</button><button id="prox" aria-label="Próximo mês">Avançar</button></div><div class="cal" id="cal"></div><p class="key"><span>Horário aberto</span><span class="f">Lotado</span></p></div><div class="bx" id="hrs" aria-live="polite"></div></div></section>
+<div class="ag"><div class="bx"><div class="mes"><h2 id="mes"></h2><button id="ant" aria-label="Mês anterior">Voltar</button><button id="prox" aria-label="Próximo mês">Avançar</button></div><div class="cal" id="cal"></div><p class="key"><span>Horário aberto</span><span class="f">Lotado</span></p></div><div class="bx" id="hrs" aria-live="polite"></div></div>
+<style>.jl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:18px}.jl div,.jl p{background:var(--s);border-radius:14px;padding:18px 20px;font-size:19px}.jl p{color:var(--m);grid-column:1/-1}.jl b{display:block}.jl span{color:var(--m)}</style>
+<h2 style="margin-top:40px">Horários já escolhidos</h2><div class="jl" id="jl" aria-live="polite"><p>Carregando os horários.</p></div></section>
 
 <style>
 .ma{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;margin-top:28px}.ma a{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px;align-items:center;background:var(--s);border-radius:14px;overflow:hidden;padding-right:18px}.ma a:hover{background:var(--s2)}.ma img,.ma i{width:88px;height:118px;object-fit:cover;object-position:50% 20%;background:var(--o);display:grid;place-items:center;font:800 20px "Plus Jakarta Sans",sans-serif}.ma b{display:block;font-size:20px;font-weight:800;line-height:1.2}.ma span span{color:var(--m);font-size:16px;font-weight:700}
@@ -250,8 +252,9 @@ $('zap').addEventListener('click',async e=>{if(falta()){e.preventDefault();retur
   else throw 0}
  catch(x){$('msg').innerHTML='Não foi possível enviar agora. '+wa+'Envie pelo WhatsApp</a>.'}
  indo=false;$('zap').textContent='Enviar pedido'});
-function ocupa(l){l.forEach(k=>{const[d,h]=k.split(' '),a=AG.find(a=>a.d==d);if(a&&!a.x.includes(h))a.x=[...a.x,h]});abertos=AG.filter(a=>livres(a).length)}
-if(PROG)fetch(PROG).then(r=>r.json()).then(r=>{if(!r.ok)return;ocupa(r.ocupados);const a=AG.find(a=>a.d==S.d);if(S.h&&a&&a.x.includes(S.h)){S.h=null;salva()}pedido();agenda();inicio()}).catch(()=>{});
+function escolhidos(){const l=AG.flatMap(a=>a.h.filter(h=>a.x.includes(h)).map(h=>`<div><b>${por(a.d)}</b><span>${hr(h)}</span></div>`));$('jl').innerHTML=l.join('')||'<p>Nenhum horário escolhido ainda. Todos estão abertos.</p>'}
+function ocupa(l){l.forEach(k=>{const[d,h]=k.split(' '),a=AG.find(a=>a.d==d);if(a&&!a.x.includes(h))a.x=[...a.x,h]});abertos=AG.filter(a=>livres(a).length);escolhidos()}
+if(PROG)fetch(PROG).then(r=>r.json()).then(r=>{if(!r.ok)throw 0;ocupa(r.ocupados);const a=AG.find(a=>a.d==S.d);if(S.h&&a&&a.x.includes(S.h)){S.h=null;salva()}pedido();agenda();inicio()}).catch(()=>{$('jl').innerHTML='<p>Não foi possível carregar os horários agora. Atualize a página.</p>'});
 $('busca').addEventListener('input',lista);$('form').addEventListener('submit',e=>e.preventDefault());
 CAMPOS.forEach(c=>{$(c).value=S.f[c]||'';$(c).addEventListener('input',()=>{S.f[c]=$(c).value;$('msg').textContent='';salva();pedido()})});
 $('ex').hidden=!EXEMPLO;if(!EXEMPLO)$('ex').style.display='none';
