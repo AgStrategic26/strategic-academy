@@ -124,17 +124,19 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{d
 <script>
 {
 /* ===== EDITAR AQUI ===== */
-// Agenda: data, horários abertos e horários já ocupados. Com datas reais, trocar EXEMPLO para false.
-const EXEMPLO=true;
+// Agenda: cada dia com os horários abertos (h) e os já ocupados (x). Exemplo de horário ocupado: x:['09-11']
+const EXEMPLO=false;
+const HORAS=['09-11','13-15','16-18'];
 const AGENDA=[
- {d:'2027-01-12',h:['11:00','14:00','16:00'],x:['11:00']},
- {d:'2027-01-13',h:['11:00','14:00','16:00'],x:[]},
- {d:'2027-01-14',h:['11:00','14:00'],x:['11:00','14:00']},
- {d:'2027-01-26',h:['14:00','16:00'],x:[]},
- {d:'2027-01-27',h:['11:00','14:00','16:00'],x:['14:00']},
- {d:'2027-01-28',h:['11:00','16:00'],x:[]},
- {d:'2027-02-23',h:['11:00','14:00','16:00'],x:[]},
- {d:'2027-02-24',h:['14:00','16:00'],x:[]}
+ {d:'2027-01-05',h:HORAS,x:[]},
+ {d:'2027-01-06',h:HORAS,x:[]},
+ {d:'2027-01-07',h:HORAS,x:[]},
+ {d:'2027-01-12',h:HORAS,x:[]},
+ {d:'2027-01-13',h:HORAS,x:[]},
+ {d:'2027-01-14',h:HORAS,x:[]},
+ {d:'2027-01-26',h:HORAS,x:[]},
+ {d:'2027-01-27',h:HORAS,x:[]},
+ {d:'2027-01-28',h:HORAS,x:[]}
 ];
 const ZAP='5521998932337';
 const pdf=i=>'https://drive.google.com/file/d/'+i+'/view';
@@ -164,7 +166,7 @@ const NOVOS=['logica','international','carteira','rotina','avulso'];
 
 const $=i=>document.getElementById(i),$$=s=>document.querySelectorAll(s),t_=i=>T.find(t=>t.id==i),img=i=>`capas/${({logica:'logica-verde',avulso:'avulso-bracos',rotina:'primeiro',primeiro:'rotina',estacao:'estacao-azul'})[i]||i}.jpg`;
 const M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],W=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-const dt=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)},por=s=>{const d=dt(s);return `${W[d.getDay()]}, ${d.getDate()} de ${M[d.getMonth()]}`},hr=h=>h.replace(':00','h').replace(':','h');
+const dt=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)},por=s=>{const d=dt(s);return `${W[d.getDay()]}, ${d.getDate()} de ${M[d.getMonth()]}`},hr=h=>h.split('-').map(x=>+x+'h').join(' às ');
 const hoje=new Date();hoje.setHours(0,0,0,0);
 const AG=AGENDA.filter(a=>dt(a.d)>hoje).sort((a,b)=>a.d<b.d?-1:1),livres=a=>a.h.filter(h=>!a.x.includes(h)),abertos=AG.filter(a=>livres(a).length);
 const K='academy-pedido',CAMPOS=['nome','equipe','qtd','local','obs'];
@@ -196,9 +198,9 @@ function agenda(){const a=ver.getFullYear(),m=ver.getMonth(),n=new Date(a,m+1,0)
  const g=AG.find(x=>x.d==S.d);
  $('hrs').innerHTML=g?`<h2>${por(g.d)}</h2><div class="hs">${g.h.map(x=>{const o=g.x.includes(x),s=S.h==x;return `<button data-h="${x}" ${o?'disabled':''} aria-pressed="${s}">${hr(x)}<small>${o?'Ocupado':s?'Escolhido':'Aberto'}</small></button>`}).join('')}</div>${S.h?`<a class="b p" style="width:100%;margin-top:18px" href="${S.t.length?'#pedido':'#treinamentos'}">${S.t.length?'Continuar para o pedido':'Agora escolha o treinamento'}</a>`:''}`
  :abertos.length?`<h2>Escolha um dia</h2><p class="sub">Os horários aparecem aqui.</p>`:'<h2>Novas datas em breve</h2><p class="sub">Envie o pedido sem data e a Academy combina o dia com você.</p>'}
-const texto=()=>{const f=S.f;return ['Pedido de treinamento, Strategic Academy','','Treinamentos:',...S.t.map(i=>'• '+t_(i).n),'','Data: '+(S.d&&S.h?`${por(S.d)} de ${dt(S.d).getFullYear()}, às ${hr(S.h)}`:'a combinar'),'','Nome: '+(f.nome||''),'Imobiliária ou equipe: '+(f.equipe||''),...(f.qtd?['Corretores: '+f.qtd]:[]),...(f.local?['Local: '+f.local]:[]),...(f.obs?['O que precisa melhorar: '+f.obs]:[])].join('\n')};
+const texto=()=>{const f=S.f;return ['Pedido de treinamento, Strategic Academy','','Treinamentos:',...S.t.map(i=>'• '+t_(i).n),'','Data: '+(S.d&&S.h?`${por(S.d)} de ${dt(S.d).getFullYear()}, das ${hr(S.h)}`:'a combinar'),'','Nome: '+(f.nome||''),'Imobiliária ou equipe: '+(f.equipe||''),...(f.qtd?['Corretores: '+f.qtd]:[]),...(f.local?['Local: '+f.local]:[]),...(f.obs?['O que precisa melhorar: '+f.obs]:[])].join('\n')};
 function pedido(){$$('.n').forEach(e=>e.textContent=S.t.length||'');
- $('sum').innerHTML=`<h2>Treinamentos</h2>${S.t.map(i=>`<div class="it"><img src="${img(i)}" alt="">${t_(i).n}<button data-sel="${i}" aria-label="Remover ${t_(i).n}">Remover</button></div>`).join('')||'<p class="sub" style="margin-bottom:16px">Nenhum escolhido ainda.</p>'}<a class="b" style="width:100%" href="#treinamentos">${S.t.length?'Adicionar outro':'Escolher treinamento'}</a><div class="qd">${S.d&&S.h?`${por(S.d)}, às ${hr(S.h)}`:S.d?`${por(S.d)}, falta o horário`:'Data a combinar'}<a href="#agenda">${S.d?'Trocar data':'Escolher data'}</a></div>`;
+ $('sum').innerHTML=`<h2>Treinamentos</h2>${S.t.map(i=>`<div class="it"><img src="${img(i)}" alt="">${t_(i).n}<button data-sel="${i}" aria-label="Remover ${t_(i).n}">Remover</button></div>`).join('')||'<p class="sub" style="margin-bottom:16px">Nenhum escolhido ainda.</p>'}<a class="b" style="width:100%" href="#treinamentos">${S.t.length?'Adicionar outro':'Escolher treinamento'}</a><div class="qd">${S.d&&S.h?`${por(S.d)}, das ${hr(S.h)}`:S.d?`${por(S.d)}, falta o horário`:'Data a combinar'}<a href="#agenda">${S.d?'Trocar data':'Escolher data'}</a></div>`;
  $('zap').href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(texto())}
 function falta(){const f=[];if(!S.t.length)f.push('escolha um treinamento');if(!(S.f.nome||'').trim())f.push('preencha seu nome');if(!(S.f.equipe||'').trim())f.push('preencha a imobiliária ou equipe');$('msg').textContent=f.length?'Antes de enviar: '+f.join(', ')+'.':'';return f.length}
 function rota(){let h=location.hash.slice(1)||'inicio';if(h.startsWith('curso-')&&t_(h.slice(6))){atual=h.slice(6);h='curso';curso()}else if(!document.querySelector(`[data-v="${h}"]`)||h=='curso')h='inicio';
