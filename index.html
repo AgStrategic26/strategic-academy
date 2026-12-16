@@ -38,9 +38,9 @@ aside p{margin-top:auto;padding:0 12px;font-size:15px;color:var(--m)}
 <body>
 <div id="app">
 <aside><a class="logo" href="#inicio">strategic<i>.</i>academy<small>escola de vendas</small></a>
-<nav aria-label="Menu"><a href="#inicio">Início</a><a href="#treinamentos">Treinamentos</a><a href="#agenda">Agenda</a><a href="#aluno">Área do aluno</a><a href="#extras">Materiais extras</a><a href="#pedido">Meu pedido<span class="n"></span></a></nav>
+<nav aria-label="Menu"><a href="#inicio">Início</a><a href="#treinamentos">Treinamentos</a><a href="#agenda">Agenda</a><a href="#aluno">Área do aluno</a><a href="#extras">Materiais extras</a><a href="#lives">Lives</a><a href="#pedido">Meu pedido<span class="n"></span></a></nav>
 <p>Treinamento presencial para times de corretores no Rio.</p></aside>
-<div id="top"><a class="logo" href="#inicio">strategic<i>.</i>academy<small>escola de vendas</small></a><a href="#extras" style="font-weight:700;padding:10px 0">Extras</a></div>
+<div id="top"><a class="logo" href="#inicio">strategic<i>.</i>academy<small>escola de vendas</small></a><span style="display:flex;gap:18px;font-weight:700"><a href="#lives" style="padding:10px 0">Lives</a><a href="#extras" style="padding:10px 0">Extras</a></span></div>
 <main>
 
 <style>
@@ -96,7 +96,7 @@ input,textarea{font:inherit;font-size:18px;width:100%;min-height:54px;padding:12
 .hs{display:grid;gap:10px;margin-top:18px}.hs button{display:flex;align-items:center;justify-content:space-between;min-height:66px;padding:0 20px;border-radius:10px;background:var(--s2);font-size:24px;font-weight:800}.hs button:hover{background:#333}.hs small{font-size:16px;font-weight:700;color:var(--m)}.hs button[aria-pressed=true],.hs button[aria-pressed=true] small{background:var(--o);color:#fff}.hs button:disabled{opacity:.5;cursor:default}
 @media(max-width:980px){.ag{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="pg" data-v="agenda" hidden><h1>Agenda no Rio</h1><p class="sub">Os dias em laranja têm horário aberto para treinar o seu time.</p><p class="ex" id="ex" style="display:inline-block;margin-top:16px">Datas de exemplo, até a agenda oficial entrar.</p>
+<section class="pg" data-v="agenda" hidden><h1>Agenda no Rio</h1><p class="sub">Os dias em laranja têm horário aberto. Cada cliente pode agendar um horário.</p><p class="ex" id="ex" style="display:inline-block;margin-top:16px">Datas de exemplo, até a agenda oficial entrar.</p>
 <div class="ag"><div class="bx"><div class="mes"><h2 id="mes"></h2><button id="ant" aria-label="Mês anterior">Voltar</button><button id="prox" aria-label="Próximo mês">Avançar</button></div><div class="cal" id="cal"></div><p class="key"><span>Horário aberto</span><span class="f">Lotado</span></p></div><div class="bx" id="hrs" aria-live="polite"></div></div></section>
 
 <style>
@@ -107,6 +107,16 @@ input,textarea{font:inherit;font-size:18px;width:100%;min-height:54px;padding:12
 .mx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:20px;margin-top:28px}.mx a{display:flex;flex-direction:column;background:var(--s);border-radius:14px;overflow:hidden}.mx a:hover{background:var(--s2)}.mx img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:0 0}.mx div{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}.mx h2{font-size:23px}.mx p{color:var(--m);margin:8px 0 16px}.mx span{margin-top:auto;font-weight:800;font-size:18px;color:var(--o)}
 </style>
 <section class="pg" data-v="extras" hidden><h1>Materiais extras</h1><p class="sub">Material de apoio para o time usar no dia a dia.</p><div class="mx" id="mx"></div></section>
+
+<style>
+.lv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin-top:28px;background:var(--s);border-radius:14px;overflow:hidden}.lv .ft{min-height:380px;background:url(capas/rotina.jpg) 50% 22%/cover}.lv .tx{padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px}.lv p{color:var(--m);font-size:19px}.lv .b{margin-top:8px}
+.ll{display:grid;gap:12px;margin-top:18px}.ll a,.ll p{background:var(--s);border-radius:14px;padding:20px 22px;font-size:19px}.ll a{display:flex;justify-content:space-between;gap:16px;align-items:center;font-weight:800}.ll a:hover{background:var(--s2)}.ll a span{color:var(--o)}.ll p{color:var(--m)}
+@media(max-width:900px){.lv{grid-template-columns:minmax(0,1fr)}.lv .ft{min-height:300px}}
+</style>
+<section class="pg" data-v="lives" hidden><h1>Lives da Academy</h1><p class="sub">Ao vivo no Instagram, com o Eduardo Bustamante.</p>
+<div class="lv"><div class="ft" role="img" aria-label="Eduardo Bustamante em treinamento"></div><div class="tx"><h2>A live acontece no @agstrategic.academy</h2><p>Siga o perfil e ative o sininho. O Instagram avisa quando a live começar.</p><a class="b p" target="_blank" rel="noopener" href="https://www.instagram.com/agstrategic.academy/">Abrir o Instagram</a></div></div>
+<h2 style="margin-top:40px">Próximas lives</h2><div class="ll" id="ll"></div></section>
+
 
 <style>
 .pe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;margin-top:28px;align-items:start}.pe h2{margin-bottom:14px}
@@ -166,6 +176,8 @@ const T=[
 // Ordem em que os treinamentos aparecem
 const ORDEM=['carteira','atendimento','rotina','international','claude','produto','reativacao','estacao','logica','ultimo','agendamento','avulso','primeiro','multicanal'];
 T.sort((a,b)=>ORDEM.indexOf(a.id)-ORDEM.indexOf(b.id));
+// Lives: {n:'Tema', q:'terça, 12 de janeiro, às 20h', u:'link'}. Lista vazia mostra o aviso.
+const LIVES=[];
 const EXTRA=[
  {n:'Estudo de Rentabilidade',r:'Prompt pronto para montar o estudo de locação por temporada do imóvel do seu time.',i:'prompt',u:'https://drive.google.com/file/d/11_0nqM4H66EHThQIicsr5AntoVu2BNpM/view',b:'Abrir PDF'},
  {n:'Remarketing 1 a 1',r:'Como voltar em cada lead que parou de responder: mensagens, cadência de 15 dias e horários.',i:'remarketing',u:'https://agstrategic26.github.io/strategic-academy/materiais/remarketing-1-a-1.pdf',b:'Abrir PDF'},
@@ -234,6 +246,7 @@ $('zap').addEventListener('click',async e=>{if(falta()){e.preventDefault();retur
  try{const r=await(await fetch(PROG,{method:'POST',body:JSON.stringify({...f,treinos:S.t.map(i=>t_(i).n),d:S.d&&S.h?S.d:null,h:S.h})})).json();
   if(r.ok){const q=S.d&&S.h?`${por(S.d)}, das ${hr(S.h)}`:'';if(q)ocupa([S.d+' '+S.h]);S.t=[];S.d=S.h=null;salva();pedido();$('msg').textContent=q?`Pedido enviado para ${q}. A Academy confirma com você pelo WhatsApp.`:'Pedido enviado. A Academy combina a data com você pelo WhatsApp.'}
   else if(r.erro=='ocupado'){ocupa([S.d+' '+S.h]);S.h=null;salva();pedido();$('msg').textContent='Esse horário acabou de ser reservado. Escolha outro na agenda.'}
+  else if(r.erro=='limite')$('msg').innerHTML=`Sua equipe já tem um horário reservado. Cada cliente agenda um horário. Para trocar a data, <a href="https://wa.me/${ZAP}?text=${encodeURIComponent('Quero trocar a data do treinamento da minha equipe.')}" target="_blank" rel="noopener" style="text-decoration:underline">fale com a Academy</a>.`;
   else throw 0}
  catch(x){$('msg').innerHTML='Não foi possível enviar agora. '+wa+'Envie pelo WhatsApp</a>.'}
  indo=false;$('zap').textContent='Enviar pedido'});
@@ -244,6 +257,7 @@ CAMPOS.forEach(c=>{$(c).value=S.f[c]||'';$(c).addEventListener('input',()=>{S.f[
 $('ex').hidden=!EXEMPLO;if(!EXEMPLO)$('ex').style.display='none';
 $('ma').innerHTML=T.filter(t=>t.p).map(t=>`<a target="_blank" rel="noopener" href="${pdf(t.p)}">${t.id?`<img src="${img(t.id)}" alt="" loading="lazy">`:'<i>PDF</i>'}<span><b>${t.n}</b><span>Abrir PDF</span></span></a>`).join('');
 $('mx').innerHTML=EXTRA.map(e=>`<a target="_blank" rel="noopener" href="${e.u}"><img src="capas/extra-${e.i}.jpg" alt="" loading="lazy"><div><h2>${e.n}</h2><p>${e.r}</p><span>${e.b}</span></div></a>`).join('');
+$('ll').innerHTML=LIVES.map(l=>`<a target="_blank" rel="noopener" href="${l.u||'https://www.instagram.com/agstrategic.academy/'}">${l.n}<span>${l.q}</span></a>`).join('')||'<p>As próximas datas aparecem aqui.</p>';
 addEventListener('hashchange',rota);pedido();rota();
 }
 </script>
