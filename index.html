@@ -98,8 +98,8 @@ input,textarea{font:inherit;font-size:18px;width:100%;min-height:54px;padding:12
 </style>
 <section class="pg" data-v="agenda" hidden><h1>Agenda no Rio</h1><p class="sub">Os dias em laranja têm horário aberto. Cada cliente pode agendar um horário.</p><p class="ex" id="ex" style="display:inline-block;margin-top:16px">Datas de exemplo, até a agenda oficial entrar.</p>
 <div class="ag"><div class="bx"><div class="mes"><h2 id="mes"></h2><button id="ant" aria-label="Mês anterior">Voltar</button><button id="prox" aria-label="Próximo mês">Avançar</button></div><div class="cal" id="cal"></div><p class="key"><span>Horário aberto</span><span class="f">Lotado</span></p></div><div class="bx" id="hrs" aria-live="polite"></div></div>
-<style>.jl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:18px}.jl div,.jl p{background:var(--s);border-radius:14px;padding:18px 20px;font-size:19px}.jl p{color:var(--m);grid-column:1/-1}.jl b{display:block}.jl span{color:var(--m)}</style>
-<h2 style="margin-top:40px">Horários já escolhidos</h2><div class="jl" id="jl" aria-live="polite"><p>Carregando os horários.</p></div></section>
+<style>.jl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:18px}.jl div,.jl p{background:var(--s);border-radius:14px;padding:18px 20px;font-size:19px}.jl p{color:var(--m);grid-column:1/-1}.jl b{display:block}.jl span{color:var(--m)}.jl .qm{font-size:26px;margin:4px 0 8px}</style>
+<h2 style="margin-top:40px">Horários agendados</h2><div class="jl" id="jl" aria-live="polite"><p>Carregando os horários.</p></div></section>
 
 <style>
 .ma{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;margin-top:28px}.ma a{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px;align-items:center;background:var(--s);border-radius:14px;overflow:hidden;padding-right:18px}.ma a:hover{background:var(--s2)}.ma img,.ma i{width:88px;height:118px;object-fit:cover;object-position:50% 20%;background:var(--o);display:grid;place-items:center;font:800 20px "Plus Jakarta Sans",sans-serif}.ma b{display:block;font-size:20px;font-weight:800;line-height:1.2}.ma span span{color:var(--m);font-size:16px;font-weight:700}
@@ -127,7 +127,7 @@ input,textarea{font:inherit;font-size:18px;width:100%;min-height:54px;padding:12
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{display:grid;gap:6px;font-weight:700;align-content:start}.w{grid-column:1/-1}
 @media(max-width:980px){.pe{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){label{grid-column:1/-1}}
 </style>
-<section class="pg" data-v="pedido" hidden><h1>Meu pedido</h1><p class="sub">Confira, preencha e envie. A data fica reservada depois da confirmação da Academy no WhatsApp.</p>
+<section class="pg" data-v="pedido" hidden><h1>Meu pedido</h1><p class="sub">O horário só fica agendado depois que você tocar em Enviar pedido. A Academy confirma com você pelo WhatsApp.</p>
 <div class="pe"><div class="bx" id="sum" aria-live="polite"></div><form class="bx" id="form" novalidate>
 <label class="w" for="nome">Seu nome<input id="nome" autocomplete="name"></label><label class="w" for="equipe">Imobiliária ou equipe<input id="equipe" autocomplete="organization"></label>
 <label for="fone">Seu WhatsApp<input id="fone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(21) 90000-0000"></label><label for="qtd">Quantos corretores<input id="qtd" type="number" min="1" inputmode="numeric"></label><label class="w" for="local">Local do treinamento<input id="local" placeholder="Bairro ou endereço"></label>
@@ -220,7 +220,7 @@ function agenda(){const a=ver.getFullYear(),m=ver.getMonth(),n=new Date(a,m+1,0)
  for(let d=1;d<=n;d++){const k=`${a}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,g=AG.find(x=>x.d==k),l=g&&livres(g).length;h+=g?`<button ${l?`data-dia="${k}"`:'disabled'} aria-pressed="${S.d==k}" aria-label="${por(k)}, ${l?'horário aberto':'lotado'}">${d}</button>`:`<i>${d}</i>`}
  $('cal').innerHTML=h;$('ant').disabled=a==hoje.getFullYear()&&m==hoje.getMonth();const u=AG.length?dt(AG[AG.length-1].d):hoje;$('prox').disabled=a*12+m>=u.getFullYear()*12+u.getMonth();
  const g=AG.find(x=>x.d==S.d);
- $('hrs').innerHTML=g?`<h2>${por(g.d)}</h2><div class="hs">${g.h.map(x=>{const o=g.x.includes(x),s=S.h==x;return `<button data-h="${x}" ${o?'disabled':''} aria-pressed="${s}">${hr(x)}<small>${o?'Ocupado':s?'Escolhido':'Aberto'}</small></button>`}).join('')}</div>${S.h?`<a class="b p" style="width:100%;margin-top:18px" href="${S.t.length?'#pedido':'#treinamentos'}">${S.t.length?'Continuar para o pedido':'Agora escolha o treinamento'}</a>`:''}`
+ $('hrs').innerHTML=g?`<h2>${por(g.d)}</h2><div class="hs">${g.h.map(x=>{const o=g.x.includes(x),s=S.h==x;return `<button data-h="${x}" ${o?'disabled':''} aria-pressed="${s}">${hr(x)}<small>${o?'Ocupado':s?'Falta enviar':'Aberto'}</small></button>`}).join('')}</div>${S.h?`<p style="margin-top:18px;font-weight:700">Ainda não está agendado. ${S.t.length?'Preencha seus dados e toque em Enviar pedido.':'Escolha o treinamento, preencha seus dados e toque em Enviar pedido.'}</p><a class="b p" style="width:100%;margin-top:14px" href="${S.t.length?'#pedido':'#treinamentos'}">${S.t.length?'Continuar para o pedido':'Agora escolha o treinamento'}</a>`:''}`
  :abertos.length?`<h2>Escolha um dia</h2><p class="sub">Os horários aparecem aqui.</p>`:'<h2>Novas datas em breve</h2><p class="sub">Envie o pedido sem data e a Academy combina o dia com você.</p>'}
 const texto=()=>{const f=S.f;return ['Pedido de treinamento, Strategic Academy','','Treinamentos:',...S.t.map(i=>'• '+t_(i).n),'','Data: '+(S.d&&S.h?`${por(S.d)} de ${dt(S.d).getFullYear()}, das ${hr(S.h)}`:'a combinar'),'','Nome: '+(f.nome||''),'Imobiliária ou equipe: '+(f.equipe||''),...(f.fone?['WhatsApp: '+f.fone]:[]),...(f.qtd?['Corretores: '+f.qtd]:[]),...(f.local?['Local: '+f.local]:[]),...(f.obs?['O que precisa melhorar: '+f.obs]:[])].join('\n')};
 function pedido(){$$('.n').forEach(e=>e.textContent=S.t.length||'');
@@ -246,15 +246,16 @@ $('zap').addEventListener('click',async e=>{if(falta()){e.preventDefault();retur
  e.preventDefault();if(indo)return;indo=true;$('zap').textContent='Enviando...';
  const f=S.f,wa=`<a href="${$('zap').href}" target="_blank" rel="noopener" style="text-decoration:underline">`;
  try{const r=await(await fetch(PROG,{method:'POST',body:JSON.stringify({...f,treinos:S.t.map(i=>t_(i).n),d:S.d&&S.h?S.d:null,h:S.h})})).json();
-  if(r.ok){const q=S.d&&S.h?`${por(S.d)}, das ${hr(S.h)}`:'';if(q)ocupa([S.d+' '+S.h]);S.t=[];S.d=S.h=null;salva();pedido();$('msg').textContent=q?`Pedido enviado para ${q}. A Academy confirma com você pelo WhatsApp.`:'Pedido enviado. A Academy combina a data com você pelo WhatsApp.'}
+  if(r.ok){const q=S.d&&S.h?`${por(S.d)}, das ${hr(S.h)}`:'';if(q){QUEM[S.d+' '+S.h]=Array.from(f.nome.trim())[0].toUpperCase()+'*****';ocupa([S.d+' '+S.h])}S.t=[];S.d=S.h=null;salva();pedido();$('msg').textContent=q?`Pedido enviado para ${q}. A Academy confirma com você pelo WhatsApp.`:'Pedido enviado. A Academy combina a data com você pelo WhatsApp.'}
   else if(r.erro=='ocupado'){ocupa([S.d+' '+S.h]);S.h=null;salva();pedido();$('msg').textContent='Esse horário acabou de ser reservado. Escolha outro na agenda.'}
   else if(r.erro=='limite')$('msg').innerHTML=`Sua equipe já tem um horário reservado. Cada cliente agenda um horário. Para trocar a data, <a href="https://wa.me/${ZAP}?text=${encodeURIComponent('Quero trocar a data do treinamento da minha equipe.')}" target="_blank" rel="noopener" style="text-decoration:underline">fale com a Academy</a>.`;
   else throw 0}
  catch(x){$('msg').innerHTML='Não foi possível enviar agora. '+wa+'Envie pelo WhatsApp</a>.'}
  indo=false;$('zap').textContent='Enviar pedido'});
-function escolhidos(){const l=AG.flatMap(a=>a.h.filter(h=>a.x.includes(h)).map(h=>`<div><b>${por(a.d)}</b><span>${hr(h)}</span></div>`));$('jl').innerHTML=l.join('')||'<p>Nenhum horário escolhido ainda. Todos estão abertos.</p>'}
+let QUEM={};
+function escolhidos(){const l=AG.flatMap(a=>a.h.filter(h=>a.x.includes(h)).map(h=>`<div><span>Horário agendado</span><b class="qm">${/^.\*+$/u.test(QUEM[a.d+' '+h])?QUEM[a.d+' '+h]:'Reservado'}</b><b>${por(a.d)}</b>${hr(h)}</div>`));$('jl').innerHTML=l.join('')||'<p>Nenhum horário agendado ainda. Todos estão abertos.</p>'}
 function ocupa(l){l.forEach(k=>{const[d,h]=k.split(' '),a=AG.find(a=>a.d==d);if(a&&!a.x.includes(h))a.x=[...a.x,h]});abertos=AG.filter(a=>livres(a).length);escolhidos()}
-if(PROG)fetch(PROG).then(r=>r.json()).then(r=>{if(!r.ok)throw 0;ocupa(r.ocupados);const a=AG.find(a=>a.d==S.d);if(S.h&&a&&a.x.includes(S.h)){S.h=null;salva()}pedido();agenda();inicio()}).catch(()=>{$('jl').innerHTML='<p>Não foi possível carregar os horários agora. Atualize a página.</p>'});
+if(PROG)fetch(PROG).then(r=>r.json()).then(r=>{if(!r.ok)throw 0;QUEM=r.quem||{};ocupa(r.ocupados);const a=AG.find(a=>a.d==S.d);if(S.h&&a&&a.x.includes(S.h)){S.h=null;salva()}pedido();agenda();inicio()}).catch(()=>{$('jl').innerHTML='<p>Não foi possível carregar os horários agora. Atualize a página.</p>'});
 $('busca').addEventListener('input',lista);$('form').addEventListener('submit',e=>e.preventDefault());
 CAMPOS.forEach(c=>{$(c).value=S.f[c]||'';$(c).addEventListener('input',()=>{S.f[c]=$(c).value;$('msg').textContent='';salva();pedido()})});
 $('ex').hidden=!EXEMPLO;if(!EXEMPLO)$('ex').style.display='none';
