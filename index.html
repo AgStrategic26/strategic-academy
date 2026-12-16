@@ -106,7 +106,7 @@ input,textarea{font:inherit;font-size:18px;width:100%;min-height:54px;padding:12
 <style>
 .mx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:20px;margin-top:28px}.mx a{display:flex;flex-direction:column;background:var(--s);border-radius:14px;overflow:hidden}.mx a:hover{background:var(--s2)}.mx img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:0 0}.mx div{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}.mx h2{font-size:23px}.mx p{color:var(--m);margin:8px 0 16px}.mx span{margin-top:auto;font-weight:800;font-size:18px;color:var(--o)}
 </style>
-<section class="pg" data-v="extras" hidden><h1>Materiais extras</h1><p class="sub">Ações e estudos que a Strategic já montou, para o time usar como modelo.</p><div class="mx" id="mx"></div></section>
+<section class="pg" data-v="extras" hidden><h1>Materiais extras</h1><p class="sub">Material de apoio para o time usar no dia a dia.</p><div class="mx" id="mx"></div></section>
 
 <style>
 .pe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;margin-top:28px;align-items:start}.pe h2{margin-bottom:14px}
@@ -166,7 +166,6 @@ const ORDEM=['carteira','atendimento','rotina','international','claude','produto
 T.sort((a,b)=>ORDEM.indexOf(a.id)-ORDEM.indexOf(b.id));
 const EXTRA=[
  {n:'Estudo de Rentabilidade',r:'Prompt pronto para montar o estudo de locação por temporada do imóvel do seu time.',i:'prompt',u:'https://drive.google.com/file/d/11_0nqM4H66EHThQIicsr5AntoVu2BNpM/view',b:'Abrir PDF'},
- {n:'Operação Pasta, Bento Lisboa',r:'Plano de 7 dias para trazer o lead do lançamento de volta e levar até a pasta.',i:'bento',u:'https://agstrategic26.github.io/strategic-academy/materiais/operacao-pasta-bento-lisboa.pdf',b:'Abrir PDF'}
 ];
 /* ===== FIM DA EDIÇÃO ===== */
 const NOVOS=['logica','international','carteira','rotina','avulso'];
