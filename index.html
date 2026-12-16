@@ -118,9 +118,9 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{d
 <section class="pg" data-v="pedido" hidden><h1>Meu pedido</h1><p class="sub">Confira, preencha e envie. A data fica reservada depois da confirmação da Academy no WhatsApp.</p>
 <div class="pe"><div class="bx" id="sum" aria-live="polite"></div><form class="bx" id="form" novalidate>
 <label class="w" for="nome">Seu nome<input id="nome" autocomplete="name"></label><label class="w" for="equipe">Imobiliária ou equipe<input id="equipe" autocomplete="organization"></label>
-<label for="qtd">Quantos corretores<input id="qtd" type="number" min="1" inputmode="numeric"></label><label for="local">Local do treinamento<input id="local" placeholder="Bairro ou endereço"></label>
+<label for="fone">Seu WhatsApp<input id="fone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(21) 90000-0000"></label><label for="qtd">Quantos corretores<input id="qtd" type="number" min="1" inputmode="numeric"></label><label class="w" for="local">Local do treinamento<input id="local" placeholder="Bairro ou endereço"></label>
 <label class="w" for="obs">O que o time mais precisa melhorar<textarea id="obs" rows="3"></textarea></label>
-<div class="go w"><a class="b p" id="zap" target="_blank" rel="noopener" href="#pedido" style="flex:1 1 230px">Enviar pelo WhatsApp</a><button type="button" class="b" id="copia">Copiar pedido</button></div>
+<div class="go w"><a class="b p" id="zap" target="_blank" rel="noopener" href="#pedido" style="flex:1 1 230px">Enviar pedido</a><button type="button" class="b" id="copia">Copiar pedido</button></div>
 <p class="w" id="msg" role="status" style="font-weight:700"></p><p class="w" style="color:var(--m);font-size:16px">WhatsApp da Academy: (21) 99893-2337</p></form></div></section>
 </main></div>
 <nav id="tabs" aria-label="Menu"><a href="#inicio">Início</a><a href="#treinamentos">Treinos</a><a href="#agenda">Agenda</a><a href="#aluno">Aluno</a><a href="#pedido">Pedido<span class="n"></span></a></nav>
@@ -143,6 +143,8 @@ const AGENDA=[
  {d:'2027-01-28',h:HORAS,x:[]}
 ];
 const ZAP='5521998932337';
+// Endereço da programação (Google Apps Script). Vazio: o pedido sai só pelo WhatsApp.
+const PROG='https://script.google.com/macros/s/AKfycbyA8zVIWGIqB--e80p_XW3vI-s6ySH1ISq0arfyLpoBlqLkUkJuXCWkDVZMUlNqjvx5/exec';
 const pdf=i=>i.endsWith('.pdf')?'https://agstrategic26.github.io/strategic-academy/materiais/'+i:'https://drive.google.com/file/d/'+i+'/view';
 // Treinamentos: id, nome, tema, fundo da capa (w branca, k preta, o laranja), resumo, para quem, conteúdo, PDF
 const T=[
@@ -176,8 +178,8 @@ const $=i=>document.getElementById(i),$$=s=>document.querySelectorAll(s),t_=i=>T
 const M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],W=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const dt=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)},por=s=>{const d=dt(s);return `${W[d.getDay()]}, ${d.getDate()} de ${M[d.getMonth()]}`},hr=h=>h.split('-').map(x=>+x+'h').join(' às ');
 const hoje=new Date();hoje.setHours(0,0,0,0);
-const AG=AGENDA.filter(a=>dt(a.d)>hoje).sort((a,b)=>a.d<b.d?-1:1),livres=a=>a.h.filter(h=>!a.x.includes(h)),abertos=AG.filter(a=>livres(a).length);
-const K='academy-pedido',CAMPOS=['nome','equipe','qtd','local','obs'];
+const AG=AGENDA.filter(a=>dt(a.d)>hoje).sort((a,b)=>a.d<b.d?-1:1),livres=a=>a.h.filter(h=>!a.x.includes(h));let abertos=AG.filter(a=>livres(a).length);
+const K='academy-pedido',CAMPOS=['nome','equipe','fone','qtd','local','obs'];
 let S={t:[],d:null,h:null,f:{}};
 try{const v=JSON.parse(localStorage.getItem(K));if(v&&Array.isArray(v.t))S={t:v.t.filter(t_),d:v.d,h:v.h,f:v.f||{}}}catch(e){}
 {const a=AG.find(a=>a.d==S.d);if(!a||!livres(a).includes(S.h)){S.h=null;if(!a)S.d=null}}
@@ -206,11 +208,11 @@ function agenda(){const a=ver.getFullYear(),m=ver.getMonth(),n=new Date(a,m+1,0)
  const g=AG.find(x=>x.d==S.d);
  $('hrs').innerHTML=g?`<h2>${por(g.d)}</h2><div class="hs">${g.h.map(x=>{const o=g.x.includes(x),s=S.h==x;return `<button data-h="${x}" ${o?'disabled':''} aria-pressed="${s}">${hr(x)}<small>${o?'Ocupado':s?'Escolhido':'Aberto'}</small></button>`}).join('')}</div>${S.h?`<a class="b p" style="width:100%;margin-top:18px" href="${S.t.length?'#pedido':'#treinamentos'}">${S.t.length?'Continuar para o pedido':'Agora escolha o treinamento'}</a>`:''}`
  :abertos.length?`<h2>Escolha um dia</h2><p class="sub">Os horários aparecem aqui.</p>`:'<h2>Novas datas em breve</h2><p class="sub">Envie o pedido sem data e a Academy combina o dia com você.</p>'}
-const texto=()=>{const f=S.f;return ['Pedido de treinamento, Strategic Academy','','Treinamentos:',...S.t.map(i=>'• '+t_(i).n),'','Data: '+(S.d&&S.h?`${por(S.d)} de ${dt(S.d).getFullYear()}, das ${hr(S.h)}`:'a combinar'),'','Nome: '+(f.nome||''),'Imobiliária ou equipe: '+(f.equipe||''),...(f.qtd?['Corretores: '+f.qtd]:[]),...(f.local?['Local: '+f.local]:[]),...(f.obs?['O que precisa melhorar: '+f.obs]:[])].join('\n')};
+const texto=()=>{const f=S.f;return ['Pedido de treinamento, Strategic Academy','','Treinamentos:',...S.t.map(i=>'• '+t_(i).n),'','Data: '+(S.d&&S.h?`${por(S.d)} de ${dt(S.d).getFullYear()}, das ${hr(S.h)}`:'a combinar'),'','Nome: '+(f.nome||''),'Imobiliária ou equipe: '+(f.equipe||''),...(f.fone?['WhatsApp: '+f.fone]:[]),...(f.qtd?['Corretores: '+f.qtd]:[]),...(f.local?['Local: '+f.local]:[]),...(f.obs?['O que precisa melhorar: '+f.obs]:[])].join('\n')};
 function pedido(){$$('.n').forEach(e=>e.textContent=S.t.length||'');
  $('sum').innerHTML=`<h2>Treinamentos</h2>${S.t.map(i=>`<div class="it"><img src="${img(i)}" alt="">${t_(i).n}<button data-sel="${i}" aria-label="Remover ${t_(i).n}">Remover</button></div>`).join('')||'<p class="sub" style="margin-bottom:16px">Nenhum escolhido ainda.</p>'}<a class="b" style="width:100%" href="#treinamentos">${S.t.length?'Adicionar outro':'Escolher treinamento'}</a><div class="qd">${S.d&&S.h?`${por(S.d)}, das ${hr(S.h)}`:S.d?`${por(S.d)}, falta o horário`:'Data a combinar'}<a href="#agenda">${S.d?'Trocar data':'Escolher data'}</a></div>`;
  $('zap').href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(texto())}
-function falta(){const f=[];if(!S.t.length)f.push('escolha um treinamento');if(!(S.f.nome||'').trim())f.push('preencha seu nome');if(!(S.f.equipe||'').trim())f.push('preencha a imobiliária ou equipe');$('msg').textContent=f.length?'Antes de enviar: '+f.join(', ')+'.':'';return f.length}
+function falta(){const f=[];if(!S.t.length)f.push('escolha um treinamento');if(!(S.f.nome||'').trim())f.push('preencha seu nome');if(!(S.f.equipe||'').trim())f.push('preencha a imobiliária ou equipe');if((S.f.fone||'').replace(/\D/g,'').length<10)f.push('preencha seu WhatsApp com DDD');$('msg').textContent=f.length?'Antes de enviar: '+f.join(', ')+'.':'';return f.length}
 function rota(){let h=location.hash.slice(1)||'inicio';if(h=='materiais')h='aluno';if(h.startsWith('curso-')&&t_(h.slice(6))){atual=h.slice(6);h='curso';curso()}else if(!document.querySelector(`[data-v="${h}"]`)||h=='curso')h='inicio';
  $$('[data-v]').forEach(e=>e.hidden=e.dataset.v!=h);const m=h=='curso'?'treinamentos':h;$$('aside nav a,#tabs a').forEach(a=>a.hash=='#'+m?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(h=='treinamentos')lista();if(h=='inicio')inicio();if(h=='agenda')agenda();if(h=='pedido')pedido();scrollTo(0,0)}
@@ -224,7 +226,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(x.h){S.h=S.h==x.h?null:x.h;salva();agenda();pedido()}
  else if(b.id=='ant'||b.id=='prox'){ver=new Date(ver.getFullYear(),ver.getMonth()+(b.id=='prox'?1:-1),1);agenda()}
  else if(b.id=='copia'&&!falta())navigator.clipboard.writeText(texto()).then(()=>$('msg').textContent='Pedido copiado.',()=>$('msg').textContent='Não foi possível copiar neste navegador.')});
-$('zap').addEventListener('click',e=>{if(falta())e.preventDefault();else $('msg').textContent='Agora é só enviar a mensagem que abriu no WhatsApp.'});
+let indo=false;
+$('zap').addEventListener('click',async e=>{if(falta()){e.preventDefault();return}
+ if(!PROG){$('msg').textContent='Agora é só enviar a mensagem que abriu no WhatsApp.';return}
+ e.preventDefault();if(indo)return;indo=true;$('zap').textContent='Enviando...';
+ const f=S.f,wa=`<a href="${$('zap').href}" target="_blank" rel="noopener" style="text-decoration:underline">`;
+ try{const r=await(await fetch(PROG,{method:'POST',body:JSON.stringify({...f,treinos:S.t.map(i=>t_(i).n),d:S.d&&S.h?S.d:null,h:S.h})})).json();
+  if(r.ok){const q=S.d&&S.h?`${por(S.d)}, das ${hr(S.h)}`:'';if(q)ocupa([S.d+' '+S.h]);S.t=[];S.d=S.h=null;salva();pedido();$('msg').textContent=q?`Pedido enviado para ${q}. A Academy confirma com você pelo WhatsApp.`:'Pedido enviado. A Academy combina a data com você pelo WhatsApp.'}
+  else if(r.erro=='ocupado'){ocupa([S.d+' '+S.h]);S.h=null;salva();pedido();$('msg').textContent='Esse horário acabou de ser reservado. Escolha outro na agenda.'}
+  else throw 0}
+ catch(x){$('msg').innerHTML='Não foi possível enviar agora. '+wa+'Envie pelo WhatsApp</a>.'}
+ indo=false;$('zap').textContent='Enviar pedido'});
+function ocupa(l){l.forEach(k=>{const[d,h]=k.split(' '),a=AG.find(a=>a.d==d);if(a&&!a.x.includes(h))a.x=[...a.x,h]});abertos=AG.filter(a=>livres(a).length)}
+if(PROG)fetch(PROG).then(r=>r.json()).then(r=>{if(!r.ok)return;ocupa(r.ocupados);const a=AG.find(a=>a.d==S.d);if(S.h&&a&&a.x.includes(S.h)){S.h=null;salva()}pedido();agenda();inicio()}).catch(()=>{});
 $('busca').addEventListener('input',lista);$('form').addEventListener('submit',e=>e.preventDefault());
 CAMPOS.forEach(c=>{$(c).value=S.f[c]||'';$(c).addEventListener('input',()=>{S.f[c]=$(c).value;$('msg').textContent='';salva();pedido()})});
 $('ex').hidden=!EXEMPLO;if(!EXEMPLO)$('ex').style.display='none';
